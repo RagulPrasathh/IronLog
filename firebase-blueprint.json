@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and game state",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "totalXP": { "type": "number" },
+        "coins": { "type": "number" },
+        "streak": { "type": "number" },
+        "rank": { "type": "string" },
+        "skills": {
+          "type": "object",
+          "properties": {
+            "strength": { "type": "number" },
+            "endurance": { "type": "number" },
+            "agility": { "type": "number" }
+          }
+        },
+        "loadout": {
+          "type": "object",
+          "properties": {
+            "head": { "type": "string" },
+            "torso": { "type": "string" },
+            "legs": { "type": "string" },
+            "accessory": { "type": "string" }
+          }
+        },
+        "inventory": { "type": "array", "items": { "type": "string" } },
+        "unlockedFeats": { "type": "array", "items": { "type": "string" } },
+        "lastLogin": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "totalXP", "coins"]
+    },
+    "LogEntry": {
+      "title": "LogEntry",
+      "description": "A single exercise set entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "exercise": { "type": "string" },
+        "sets": { "type": "number" },
+        "reps": { "type": "number" },
+        "weight": { "type": "number" },
+        "xp": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "exercise", "sets", "reps", "xp", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Public and private user data"
+    },
+    "/users/{userId}/history/{logId}": {
+      "schema": "LogEntry",
+      "description": "User's workout history"
+    }
+  }
+}

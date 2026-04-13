@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (matches auth.uid)
+    // Fields:
+    //   - uid: string (required) - The user's unique ID
+    //   - displayName: string - The user's display name
+    //   - totalXP: number (required) - Total experience points
+    //   - coins: number (required) - Current currency
+    //   - streak: number - Current daily streak
+    //   - rank: string - Current rank name
+    //   - theme: string - Selected UI theme
+    //   - lastLogin: string (ISO 8601) - Last login timestamp
+    //   - lastBountyRefresh: string (ISO 8601) - Last bounty refresh timestamp
+    //   - inventory: list - List of gear IDs owned
+    //   - unlockedFeats: list - List of feat IDs unlocked
+    //   - bounties: list - List of current bounty objects
+    //   - skills: map - Map of skill XP (strength, endurance, agility)
+    //   - loadout: map - Map of equipped gear slots
+    //
+    // Collection: users/{userId}/history
+    // Document ID: {logId}
+    // Fields:
+    //   - id: number (required) - Unique log ID
+    //   - exercise: string (required) - Name of the exercise
+    //   - sets: number (required) - Number of sets
+    //   - reps: number (required) - Number of reps
+    //   - weight: number (required) - Weight used
+    //   - xp: number (required) - XP gained from the set
+    //   - date: string (required, ISO 8601) - Timestamp of the entry
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "ragulprasath310@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Domain Validators
+    
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'totalXP', 'coins']) &&
+             hasOnlyAllowedFields(['uid', 'displayName', 'totalXP', 'coins', 'streak', 'rank', 'skills', 'loadout', 'inventory', 'unlockedFeats', 'lastLogin', 'theme', 'bounties', 'lastBountyRefresh', 'role']) &&
+             data.uid == request.auth.uid &&
+             data.totalXP is number && data.totalXP >= 0 &&
+             data.coins is number && data.coins >= 0 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+             (!('streak' in data) || (data.streak is number)) &&
+             (!('rank' in data) || (data.rank is string)) &&
+             (!('theme' in data) || (data.theme is string)) &&
+             (!('lastLogin' in data) || isValidDateString(data.lastLogin)) &&
+             (!('lastBountyRefresh' in data) || isValidDateString(data.lastBountyRefresh)) &&
+             (!('inventory' in data) || (data.inventory is list)) &&
+             (!('unlockedFeats' in data) || (data.unlockedFeats is list)) &&
+             (!('bounties' in data) || (data.bounties is list)) &&
+             (!('skills' in data) || (data.skills is map)) &&
+             (!('loadout' in data) || (data.loadout is map)) &&
+             (!('role' in data) || (data.role is string));
+    }
+
+    function isValidLog(data) {
+      return hasRequiredFields(['id', 'exercise', 'sets', 'reps', 'xp', 'date', 'weight']) &&
+             data.id is number &&
+             data.exercise is string && data.exercise.size() <= 100 &&
+             data.sets is number && data.sets > 0 &&
+             data.reps is number && data.reps > 0 &&
+             data.weight is number && data.weight >= 0 &&
+             data.xp is number && data.xp >= 0 &&
+             isValidDateString(data.date);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // Allow reading any user profile for the leaderboard
+      // CRITICAL: We ensure sensitive data like email is NOT stored in this collection
+      allow read: if isAuthenticated();
+      
+      // Only owner can create/update their own profile
+      // Admins can also manage profiles
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && (!('role' in request.resource.data) || isAdmin());
+      allow update: if (isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin())) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
+      
+      match /history/{logId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidLog(request.resource.data);
+        allow update: if isOwner(userId) && isValidLog(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

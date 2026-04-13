@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-black: #050505;
+  --card-bg: #111;
+  --neon-red: #ff0000;
+  --glow-red: 0 0 10px #ff0000;
+  --glow-gold: 0 0 15px #ffd700;
+  
+  /* Dynamic Theme Colors */
+  --theme-primary: #ff0000;
+  --theme-glow: 0 0 10px #ff0000;
+  --theme-bg: rgba(255, 0, 0, 0.1);
+}
+
+.theme-red {
+  --theme-primary: #ff0000;
+  --theme-glow: 0 0 10px #ff0000;
+  --theme-bg: rgba(255, 0, 0, 0.1);
+}
+
+.theme-green {
+  --theme-primary: #00ff00;
+  --theme-glow: 0 0 10px #00ff00;
+  --theme-bg: rgba(0, 255, 0, 0.1);
+}
+
+.theme-purple {
+  --theme-primary: #bc13fe;
+  --theme-glow: 0 0 10px #bc13fe;
+  --theme-bg: rgba(188, 19, 254, 0.1);
+}
+
+.theme-blue {
+  --theme-primary: #00f2ff;
+  --theme-glow: 0 0 10px #00f2ff;
+  --theme-bg: rgba(0, 242, 255, 0.1);
+}
+
+.text-theme { color: var(--theme-primary); }
+.border-theme { border-color: var(--theme-primary); }
+.bg-theme { background-color: var(--theme-primary); }
+.bg-theme-soft { background-color: var(--theme-bg); }
+.glow-theme {
+  border: 1px solid var(--theme-primary);
+  box-shadow: var(--theme-glow);
+}
+
+body {
+  background-color: var(--bg-black);
+  color: white;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* The Glow Engine Classes */
+.glow-red {
+  border: 1px solid var(--neon-red);
+  box-shadow: var(--glow-red);
+}
+
+.glow-gold {
+  border: 1px solid #ffd700;
+  box-shadow: var(--glow-gold);
+}
+
+.glow-red-intense {
+  border: 2px solid var(--neon-red);
+  box-shadow: 0 0 25px var(--neon-red);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* Anatomy Map Mastery Colors */
+.muscle {
+  transition: fill 0.5s ease, filter 0.5s ease;
+  fill: #222; /* Default Grey (Locked) */
+  cursor: pointer;
+}
+
+.tier-beginner { fill: #ff4d4d !important; } /* Light Red */
+.tier-intermediate { fill: #cc0000 !important; } /* Solid Red */
+.tier-advanced { 
+  fill: #cd7f32 !important; 
+  filter: drop-shadow(0 0 2px #cd7f32); 
+} /* Bronze */
+.tier-titan { 
+  fill: #ffd700 !important; 
+  filter: drop-shadow(0 0 5px #ffd700); 
+} /* Gold */
+
+.muscle:hover {
+  stroke: #fff;
+  stroke-width: 1px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-primary);
+  opacity: 0.3;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-primary);
+  opacity: 0.5;
+}
